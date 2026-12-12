@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useEffect } from "react";
 import "./PokemonList.css";
 
@@ -16,6 +18,7 @@ function PokemonCard({ pokemon, isFlipped, onFlip, details, isLoading }) {
           <span className="pokemon-card__id">
             #{pokemonId.padStart(3, "0")}
           </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className="pokemon-card__image"
             src={pokemonImage}
