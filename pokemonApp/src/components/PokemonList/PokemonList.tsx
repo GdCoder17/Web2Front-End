@@ -3,8 +3,53 @@
 import { useState, useEffect } from "react";
 import "./PokemonList.css";
 
-function PokemonCard({ pokemon, isFlipped, onFlip, details, isLoading }) {
-  const pokemonId = pokemon.url.split("/").filter(Boolean).pop();
+type PokemonListItem = {
+  name: string;
+  url: string;
+};
+
+type PokemonDetails = {
+  description: string;
+  types: string[];
+};
+
+type PokemonCardProps = {
+  pokemon: PokemonListItem;
+  isFlipped: boolean;
+  onFlip: (id: string) => void;
+  details?: PokemonDetails;
+  isLoading: boolean;
+};
+
+type PokemonListResponse = {
+  results: PokemonListItem[];
+};
+
+type PokemonResponse = {
+  types: { type: { name: string } }[];
+};
+
+type FlavorTextEntry = {
+  flavor_text: string;
+  language: { name: string };
+};
+
+type SpeciesResponse = {
+  flavor_text_entries: FlavorTextEntry[];
+};
+
+function getPokemonId(url: string): string {
+  return url.split("/").filter(Boolean).pop() ?? "";
+}
+
+function PokemonCard({
+  pokemon,
+  isFlipped,
+  onFlip,
+  details,
+  isLoading,
+}: PokemonCardProps) {
+  const pokemonId = getPokemonId(pokemon.url);
   const pokemonName = pokemon.name;
   const pokemonImage = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonId}.png`;
 
@@ -55,23 +100,25 @@ function PokemonCard({ pokemon, isFlipped, onFlip, details, isLoading }) {
 }
 
 export default function PokemonList() {
-  const [pokemonList, setPokemonList] = useState([]);
-  const [flippedId, setFlippedId] = useState(null);
-  const [detailsCache, setDetailsCache] = useState({});
-  const [loadingId, setLoadingId] = useState(null);
+  const [pokemonList, setPokemonList] = useState<PokemonListItem[]>([]);
+  const [flippedId, setFlippedId] = useState<string | null>(null);
+  const [detailsCache, setDetailsCache] = useState<
+    Record<string, PokemonDetails>
+  >({});
+  const [loadingId, setLoadingId] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchPokemon() {
       const response = await fetch(
         "https://pokeapi.co/api/v2/pokemon?limit=100",
       );
-      const data = await response.json();
+      const data: PokemonListResponse = await response.json();
       setPokemonList(data.results);
     }
     fetchPokemon();
   }, []);
 
-  async function fetchDetails(id) {
+  async function fetchDetails(id: string) {
     if (detailsCache[id]) return;
 
     setLoadingId(id);
@@ -80,8 +127,8 @@ export default function PokemonList() {
         fetch(`https://pokeapi.co/api/v2/pokemon/${id}`),
         fetch(`https://pokeapi.co/api/v2/pokemon-species/${id}`),
       ]);
-      const pokemonData = await pokemonRes.json();
-      const speciesData = await speciesRes.json();
+      const pokemonData: PokemonResponse = await pokemonRes.json();
+      const speciesData: SpeciesResponse = await speciesRes.json();
 
       const frenchEntry = speciesData.flavor_text_entries.find(
         (entry) => entry.language.name === "fr",
@@ -104,7 +151,7 @@ export default function PokemonList() {
     }
   }
 
-  function handleFlip(id) {
+  function handleFlip(id: string) {
     if (flippedId === id) {
       setFlippedId(null);
     } else {
@@ -126,7 +173,7 @@ export default function PokemonList() {
 
       <div className="pokemon-grid">
         {pokemonList.map((pokemon) => {
-          const id = pokemon.url.split("/").filter(Boolean).pop();
+          const id = getPokemonId(pokemon.url);
           return (
             <PokemonCard
               key={id}
