@@ -11,8 +11,6 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // suppressHydrationWarning évite l'erreur d'hydratation causée par les
-    // attributs injectés sur <html> par certaines extensions (ex: crxlauncher).
     <html lang="en" suppressHydrationWarning>
       <body>{children}</body>
     </html>
