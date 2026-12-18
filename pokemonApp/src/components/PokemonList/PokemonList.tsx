@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import Link from "next/link";
 import "./PokemonList.css";
 
 type PokemonListItem = {
@@ -83,24 +84,37 @@ function PokemonCard({
 
         <div className="pokemon-card__face pokemon-card__back">
           <h3 className="pokemon-card__back-title">{pokemonName}</h3>
-          {isLoading ? (
-            <p className="pokemon-card__loading">Chargement...</p>
-          ) : details ? (
-            <>
-              <p className="pokemon-card__description">{details.description}</p>
-              <div className="pokemon-card__types">
-                {details.types.map((type) => (
-                  <span key={type} className="pokemon-card__type">
-                    {type}
-                  </span>
-                ))}
-              </div>
-            </>
-          ) : (
-            <p className="pokemon-card__loading">
-              Clique pour charger les infos
-            </p>
-          )}
+          <div className="pokemon-card__back-content">
+            {isLoading ? (
+              <p className="pokemon-card__loading">Chargement...</p>
+            ) : details ? (
+              <>
+                <p className="pokemon-card__description">
+                  {details.description}
+                </p>
+                <div className="pokemon-card__types">
+                  {details.types.map((type) => (
+                    <span key={type} className="pokemon-card__type">
+                      {type}
+                    </span>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="pokemon-card__loading">
+                Clique pour charger les infos
+              </p>
+            )}
+          </div>
+          <div className="pokemon-card__back-footer">
+            <Link
+              className="pokemon-card__more"
+              href={`/pokemon/${pokemonName}`}
+              onClick={(event) => event.stopPropagation()}
+            >
+              Voir plus
+            </Link>
+          </div>
         </div>
       </div>
     </div>
